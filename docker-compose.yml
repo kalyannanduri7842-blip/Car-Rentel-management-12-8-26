@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: drivehub-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - drivehub_mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: drivehub-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: drivehub-backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      NODE_ENV: production
+      PORT: 8090
+      MONGO_URI: mongodb://mongo:27017/drivehub
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:5178
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-DriveHubEnterpriseAccessJwtSecretKey2026SuperSecureHS256}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-DriveHubEnterpriseRefreshJwtSecretKey2026SuperSecureHS256}
+    ports:
+      - "8090:8090"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: drivehub-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5178:80"
+
+volumes:
+  drivehub_mongo_data:

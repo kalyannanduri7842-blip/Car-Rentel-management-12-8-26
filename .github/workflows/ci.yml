@@ -1,0 +1,22 @@
+name: DRIVEHUB CI
+
+on:
+  push:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Backend Build & Test
+        working-directory: backend
+        run: npm ci && npm run build && npm test
+      - name: Frontend Build & Test
+        working-directory: frontend
+        run: npm ci && npm run build && npm test
+      - name: Source LOC Statistics
+        run: node scripts/count-loc.mjs
